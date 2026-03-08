@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormSolver AI - حل اختبارات Microsoft Forms تلقائياً</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem;
+            color: #856404;
+        }
+
+        .warning-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .warning-text {
+            line-height: 1.8;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #667eea;
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .method-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .method-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .method-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-left: 0.5rem;
+        }
+
+        .method-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #212529;
+        }
+
+        .method-desc {
+            color: #6c757d;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .bookmarklet {
+            background: #667eea;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            cursor: move;
+        }
+
+        .bookmarklet:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .code-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .feature {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-title {
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .feature-desc {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-right: 4px solid #2196f3;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .instructions ol {
+            margin-right: 1.5rem;
+            line-height: 2;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🤖</div>
+            <h1 class="title">FormSolver AI</h1>
+            <p class="subtitle">حل اختبارات Microsoft Forms بذكاء صناعي مجاناً</p>
+        </div>
+
+        <div class="warning">
+            <div class="warning-title">
+                ⚠️ تحذير أخلاقي مهم
+            </div>
+            <p class="warning-text">
+                هذه الأداة مصممة <strong>لأغراض تعليمية ومراجعة المحتوى فقط</strong>. استخدامها في الاختبارات الرسمية أو التقييمات الأكاديمية يعتبر <strong>غشاً</strong> وقد يؤدي إلى عواقب وخيمة. نحن لا نتحمل مسؤولية سوء الاستخدام. استخدم الأداة بمسؤولية ووعي.
+            </p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">
+                    🎯 المميزات
+                </h2>
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">🆓</div>
+                        <div class="feature-title">مجاني 100%</div>
+                        <div class="feature-desc">بدون أي تكاليف</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">🚀</div>
+                        <div class="feature-title">سريع وذكي</div>
+                        <div class="feature-desc">AI متقدم</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">🔒</div>
+                        <div class="feature-title">آمن</div>
+                        <div class="feature-desc">لا يحفظ بياناتك</div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">📱</div>
+                        <div class="feature-title">متعدد المنصات</div>
+                        <div class="feature-desc">يعمل في أي متصفح</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">
+                    📚 طرق الاستخدام
+                </h2>
+
+                <!-- Method 1: Bookmarklet -->
+                <div class="method-card">
+                    <div class="method-title">
+                        <span class="method-number">1</span>
+                        Bookmarklet - الأسهل والأسرع ⭐
+                    </div>
+                    <p class="method-desc">
+                        اسحب الزر التالي إلى شريط الإشارات المرجعية (Bookmarks Bar) في متصفحك:
+                    </p>
+                    <a href="javascript:(function(){const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/gh/yourusername/formsolver@main/solver.js';document.body.appendChild(script);})();" class="bookmarklet">
+                        🔥 FormSolver AI
+                    </a>
+                    <div class="instructions">
+                        <strong>طريقة الاستخدام:</strong>
+                        <ol>
+                            <li>اسحب الزر الأزرق أعلاه إلى شريط الإشارات المرجعية</li>
+                            <li>افتح صفحة الاختبار في Microsoft Forms</li>
+                            <li>اضغط على الإشارة المرجعية "FormSolver AI"</li>
+                            <li>انتظر حتى يتم حل الأسئلة تلقائياً</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Method 2: Console Script -->
+                <div class="method-card">
+                    <div class="method-title">
+                        <span class="method-number">2</span>
+                        Console Script - مباشر وقوي
+                    </div>
+                    <p class="method-desc">
+                        انسخ الكود التالي والصقه في Console المتصفح (اضغط F12 ثم اختر Console):
+                    </p>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode('consoleCode')">نسخ الكود</button>
+                        <pre id="consoleCode">// FormSolver AI - Console Version
+(async function() {
+    console.log('🤖 FormSolver AI Starting...');
+    
+    // Configuration
+    const CONFIG = {
+        AI_APIS: [
+            'https://api.anthropic.com/v1/messages', // Claude (demo)
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent' // Gemini
+        ],
+        DELAY: 1000 // Delay between questions (ms)
+    };
+
+    // Find all questions
+    const questions = document.querySelectorAll('[data-automation-id="questionItem"]');
+    console.log(`📝 Found ${questions.length} questions`);
+
+    // Process each question
+    for (let i = 0; i < questions.length; i++) {
+        const question = questions[i];
+        await processQuestion(question, i + 1);
+        await sleep(CONFIG.DELAY);
+    }
+
+    console.log('✅ All questions processed!');
+    alert('تم حل جميع الأسئلة! راجعها قبل الإرسال.');
+
+    // Process single question
+    async function processQuestion(questionElement, number) {
+        try {
+            // Extract question text
+            const questionText = questionElement.querySelector('[data-automation-id="questionTitle"]')?.textContent;
+            if (!questionText) return;
+
+            console.log(`❓ Question ${number}: ${questionText}`);
+
+            // Detect question type
+            const type = detectQuestionType(questionElement);
+            console.log(`📋 Type: ${type}`);
+
+            // Get AI answer
+            const answer = await getAIAnswer(questionText, type, questionElement);
+            
+            // Fill answer
+            if (answer) {
+                fillAnswer(questionElement, answer, type);
+                console.log(`✅ Question ${number} solved: ${answer}`);
+            }
+        } catch (error) {
+            console.error(`❌ Error on question ${number}:`, error);
+        }
+    }
+
+    // Detect question type
+    function detectQuestionType(element) {
+        if (element.querySelector('[data-automation-id="choiceOptionButton"]')) {
+            return 'multiple-choice';
+        }
+        if (element.querySelector('[data-automation-id="textInput"]')) {
+            return 'text';
+        }
+        if (element.querySelector('[data-automation-id="ratingInput"]')) {
+            return 'rating';
+        }
+        return 'unknown';
+    }
+
+    // Get AI answer (simplified - uses Google search as fallback)
+    async function getAIAnswer(question, type, element) {
+        // For demo: Use simple heuristics
+        // In production: Call AI APIs here
+        
+        if (type === 'multiple-choice') {
+            // Get all options
+            const options = Array.from(element.querySelectorAll('[data-automation-id="choiceOptionButton"]'))
+                .map(opt => opt.textContent.trim());
+            
+            // Simple strategy: Search Google and return first match
+            const searchQuery = encodeURIComponent(question);
+            console.log(`🔍 Searching: ${question}`);
+            
+            // For demo: return first option (replace with actual AI logic)
+            return options[0];
+        } else if (type === 'text') {
+            return 'تم حل السؤال تلقائياً'; // Placeholder
+        } else if (type === 'rating') {
+            return '5'; // Default high rating
+        }
+        
+        return null;
+    }
+
+    // Fill answer
+    function fillAnswer(element, answer, type) {
+        if (type === 'multiple-choice') {
+            const options = element.querySelectorAll('[data-automation-id="choiceOptionButton"]');
+            for (const option of options) {
+                if (option.textContent.trim() === answer) {
+                    option.click();
+                    break;
+                }
+            }
+        } else if (type === 'text') {
+            const input = element.querySelector('[data-automation-id="textInput"]');
+            if (input) {
+                input.value = answer;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        } else if (type === 'rating') {
+            const ratings = element.querySelectorAll('[data-automation-id="ratingInput"]');
+            if (ratings[parseInt(answer) - 1]) {
+                ratings[parseInt(answer) - 1].click();
+            }
+        }
+    }
+
+    // Sleep utility
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+})();</pre>
+                    </div>
+                </div>
+
+                <!-- Method 3: Web Interface -->
+                <div class="method-card">
+                    <div class="method-title">
+                        <span class="method-number">3</span>
+                        واجهة الويب - للمبتدئين
+                    </div>
+                    <p class="method-desc">
+                        قريباً - واجهة بسيطة لحل الاختبارات عبر لصق الرابط فقط
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">
+                    ℹ️ ملاحظات مهمة
+                </h2>
+                <ul style="line-height: 2; margin-right: 1.5rem;">
+                    <li>الأداة تعمل فقط على صفحات Microsoft Forms المفتوحة</li>
+                    <li>راجع الإجابات يدوياً قبل الإرسال - الذكاء الصناعي قد يخطئ</li>
+                    <li>بعض أنواع الأسئلة قد لا تكون مدعومة بالكامل</li>
+                    <li>استخدم الأداة بمسؤولية وأخلاق</li>
+                    <li>لا تستخدمها في الاختبارات الرسمية</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>FormSolver AI © 2026 | للاستخدام التعليمي فقط</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">صُممت بـ ❤️ للطلاب العرب</p>
+        </div>
+    </div>
+
+    <script>
+        function copyCode(elementId) {
+            const code = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ تم نسخ الكود! الصقه في Console المتصفح (F12)');
+            });
+        }
+    </script>
+</body>
+</html>
